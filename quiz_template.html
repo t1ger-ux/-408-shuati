@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>408 考研刷题助手</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #f0f2f5;
+  --card: #fff;
+  --primary: #4f46e5;
+  --primary-light: #eef2ff;
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --error: #ef4444;
+  --error-light: #fee2e2;
+  --text: #1e293b;
+  --text2: #64748b;
+  --text3: #94a3b8;
+  --border: #e2e8f0;
+  --accent1: #4f46e5;
+  --accent2: #0891b2;
+  --accent3: #7c3aed;
+  --accent4: #db2777;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.08);
+  --radius: 12px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  color: #fff;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.header h1 { font-size: 20px; font-weight: 700; margin-right: auto; }
+.header .badge {
+  font-size: 12px; padding: 4px 10px; border-radius: 20px;
+  background: rgba(255,255,255,.15); margin-right: 12px;
+}
+.header .stat-item {
+  font-size: 13px; margin-left: 20px; opacity: .85;
+}
+.header .stat-item span { font-weight: 700; color: #60a5fa; }
+
+/* Subject Tabs */
+.subj-tabs {
+  display: flex; gap: 4px; padding: 12px 24px;
+  background: #fff; border-bottom: 1px solid var(--border);
+  flex-shrink: 0; overflow-x: auto;
+}
+.subj-tab {
+  padding: 8px 18px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 14px; font-weight: 500;
+  background: transparent; color: var(--text2);
+  transition: all .2s; white-space: nowrap;
+}
+.subj-tab:hover { background: var(--primary-light); color: var(--primary); }
+.subj-tab.active { background: var(--primary); color: #fff; }
+
+/* Main Content */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  max-width: 960px; width: 100%; margin: 0 auto; padding: 20px 24px;
+}
+
+/* Menu Cards */
+.menu-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px; margin-top: 40px;
+}
+.menu-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 28px 24px; cursor: pointer; text-align: center;
+  box-shadow: var(--shadow); transition: all .25s; border: 1px solid var(--border);
+}
+.menu-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.menu-card .icon { font-size: 36px; margin-bottom: 12px; }
+.menu-card .title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.menu-card .desc { font-size: 12px; color: var(--text3); }
+
+/* Mode Selector */
+.mode-bar {
+  display: flex; gap: 12px; padding: 16px 0; flex-wrap: wrap; align-items: center;
+}
+.mode-btn {
+  padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border);
+  cursor: pointer; font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--text);
+  transition: all .2s; box-shadow: var(--shadow);
+}
+.mode-btn:hover { border-color: var(--primary); color: var(--primary); }
+.mode-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* Topic List */
+.topic-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.topic-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; background: var(--card); border-radius: 10px;
+  cursor: pointer; transition: all .2s; border: 1px solid var(--border);
+}
+.topic-item:hover { border-color: var(--primary); background: var(--primary-light); }
+.topic-item .name { font-weight: 500; }
+.topic-item .count { font-size: 13px; color: var(--text2); background: var(--bg); padding: 4px 10px; border-radius: 12px; }
+
+/* Question Card */
+.q-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 28px 32px; box-shadow: var(--shadow); margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+.q-meta {
+  display: flex; gap: 16px; align-items: center; margin-bottom: 20px;
+  font-size: 13px; color: var(--text2); flex-wrap: wrap;
+}
+.q-meta .tag {
+  padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;
+}
+.tag-subj { background: var(--primary-light); color: var(--primary); }
+.tag-year { background: #e0e7ff; color: #4338ca; }
+.tag-type { background: #fce7f3; color: #be185d; }
+.tag-kp { background: #f0fdf4; color: #166534; }
+
+.q-stem {
+  font-size: 17px; line-height: 1.75; margin-bottom: 24px;
+  font-weight: 500; color: var(--text);
+}
+
+/* Option Buttons */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn {
+  display: flex; align-items: flex-start; padding: 15px 20px;
+  border: 2px solid var(--border); border-radius: 10px;
+  cursor: pointer; text-align: left; font-size: 15px; line-height: 1.6;
+  background: var(--card); transition: all .15s;
+  color: var(--text);
+}
+.opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn .letter {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--bg); display: flex; align-items: center;
+  justify-content: center; margin-right: 14px; flex-shrink: 0;
+  font-weight: 700; font-size: 14px;
+}
+.opt-btn.correct {
+  border-color: var(--success); background: var(--success-light);
+}
+.opt-btn.correct .letter { background: var(--success); color: #fff; }
+.opt-btn.wrong {
+  border-color: var(--error); background: var(--error-light);
+}
+.opt-btn.wrong .letter { background: var(--error); color: #fff; }
+.opt-btn.disabled { pointer-events: none; opacity: .8; }
+
+/* Result & Analysis */
+.result-bar {
+  margin-top: 20px; padding: 16px 20px; border-radius: 10px;
+  font-weight: 600; font-size: 15px;
+}
+.result-bar.correct-msg { background: var(--success-light); color: #065f46; }
+.result-bar.wrong-msg { background: var(--error-light); color: #991b1b; }
+
+.analysis-box {
+  margin-top: 12px; padding: 16px 20px; background: #fffbeb;
+  border-radius: 10px; border: 1px solid #fde68a;
+  font-size: 14px; line-height: 1.7; color: #78350f;
+}
+.analysis-box .label { font-weight: 700; margin-bottom: 6px; color: #b45309; }
+
+/* Navigation */
+.nav-bar {
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; padding: 20px 0;
+}
+.nav-btn {
+  padding: 10px 24px; border-radius: 8px; border: 1px solid var(--border);
+  cursor: pointer; font-size: 14px; font-weight: 500;
+  background: var(--card); color: var(--text);
+  transition: all .2s;
+}
+.nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+.nav-btn:disabled { opacity: .4; cursor: default; }
+.nav-btn.primary-action { background: var(--primary); color: #fff; border-color: var(--primary); }
+.nav-info { font-size: 14px; color: var(--text2); min-width: 100px; text-align: center; }
+
+/* Progress */
+.progress-wrap {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.progress-bar {
+  flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;
+}
+.progress-bar .fill {
+  height: 100%; background: var(--primary); border-radius: 4px; transition: width .3s;
+}
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.stat-card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.stat-card h3 { font-size: 15px; margin-bottom: 12px; }
+.stat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.stat-row .bar-wrap {
+  flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.stat-row .bar-wrap .fill { height: 100%; border-radius: 3px; }
+.stat-row .pct { width: 70px; text-align: right; color: var(--text2); font-size: 12px; }
+
+/* Settings */
+.settings-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.settings-row label { font-size: 14px; font-weight: 500; }
+.settings-row select, .settings-row input {
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 14px; background: var(--card);
+}
+.settings-row input[type="number"] { width: 80px; text-align: center; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty-state .icon { font-size: 60px; margin-bottom: 16px; }
+.empty-state .text { font-size: 16px; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  padding: 12px 24px; border-radius: 8px; color: #fff; font-weight: 500;
+  z-index: 999; opacity: 0; transition: opacity .3s;
+}
+.toast.show { opacity: 1; }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--error); }
+
+@media (max-width: 640px) {
+  .main { padding: 12px; }
+  .q-card { padding: 16px; }
+  .menu-grid { grid-template-columns: repeat(2, 1fr); }
+  .header h1 { font-size: 16px; }
+  .mode-bar { gap: 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>&#x1f4da; 408 考研刷题助手</h1>
+  <span class="badge" id="modeBadge">选择模式</span>
+  <span class="stat-item">已做 <span id="hdDone">0</span></span>
+  <span class="stat-item">正确率 <span id="hdAcc">0%</span></span>
+  <span class="stat-item">错题 <span id="hdWrong">0</span></span>
+</div>
+
+<div class="subj-tabs" id="subjTabs"></div>
+
+<div class="main" id="mainContent"></div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== Data ====================
+const ALL_QUESTIONS = __QUESTION_DATA_PLACEHOLDER__;
+const SUBJECTS = ['数据结构', '计算机组成原理', '操作系统', '计算机网络'];
+
+// ==================== State ====================
+let state = {
+  subject: '全部',
+  qtype: '单选题',
+  mode: 'menu', // menu, sequential, random, topic, wrong, stats
+  questions: [],
+  index: 0,
+  correctCount: 0,
+  wrongCount: 0,
+  answered: false,
+  randomCount: 40,
+};
+
+// ==================== Persistence ====================
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem('quiz408_progress') || '{}');
+  } catch(e) { return {}; }
+}
+function saveProgress(p) { localStorage.setItem('quiz408_progress', JSON.stringify(p)); }
+
+function getProgress() {
+  const p = loadProgress();
+  if (!p.stats) p.stats = {};
+  if (!p.wrong) p.wrong = {};
+  if (!p.done) p.done = {};
+  return p;
+}
+
+function markAnswer(qid, correct) {
+  const p = getProgress();
+  qid = String(qid);
+  p.stats[qid] = correct;
+  p.done[qid] = true;
+  if (correct) {
+    delete p.wrong[qid];
+  } else {
+    p.wrong[qid] = (p.wrong[qid] || 0) + 1;
+  }
+  saveProgress(p);
+}
+
+function getGlobalStats() {
+  const p = getProgress();
+  const total = Object.keys(p.done).length;
+  let correct = 0;
+  for (const [k, v] of Object.entries(p.stats)) { if (v) correct++; }
+  return { total, correct, accuracy: total > 0 ? Math.round(correct/total*100) : 0, wrong: Object.keys(p.wrong).length };
+}
+
+// ==================== Filtering ====================
+function getFiltered() {
+  let qs = ALL_QUESTIONS.filter(q => q.type === state.qtype);
+  if (state.subject !== '全部') qs = qs.filter(q => q.subject === state.subject);
+  return qs;
+}
+
+function getWrongQuestions() {
+  const p = getProgress();
+  const ids = new Set(Object.keys(p.wrong));
+  return ALL_QUESTIONS.filter(q => ids.has(String(q.id)));
+}
+
+// ==================== Render ====================
+function render() {
+  renderHeader();
+  renderSubjectTabs();
+  switch (state.mode) {
+    case 'menu': renderMenu(); break;
+    case 'sequential': renderQuestion(); break;
+    case 'random': renderQuestion(); break;
+    case 'topic': renderTopicList(); break;
+    case 'wrong': renderWrongList(); break;
+    case 'stats': renderStats(); break;
+  }
+}
+
+function renderHeader() {
+  const s = getGlobalStats();
+  document.getElementById('hdDone').textContent = s.total;
+  document.getElementById('hdAcc').textContent = s.accuracy + '%';
+  document.getElementById('hdWrong').textContent = s.wrong;
+  const badges = { menu: '选择模式', sequential: '顺序刷题', random: '随机刷题', topic: '考点筛选', wrong: '错题本', stats: '刷题统计' };
+  document.getElementById('modeBadge').textContent = badges[state.mode] || '';
+}
+
+function renderSubjectTabs() {
+  const container = document.getElementById('subjTabs');
+  if (state.mode !== 'menu') {
+    container.innerHTML = '';
+    return;
+  }
+  const subjects = ['全部', ...SUBJECTS];
+  container.innerHTML = subjects.map(s =>
+    `<button class="subj-tab${state.subject === s ? ' active' : ''}" onclick="setSubject('${s}')">${s}</button>`
+  ).join('');
+}
+
+function setSubject(s) {
+  state.subject = s;
+  render();
+}
+
+function goMenu() {
+  state.mode = 'menu';
+  state.questions = [];
+  render();
+}
+
+// ==================== Menu ====================
+function renderMenu() {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap">
+      <div class="settings-row">
+        <label>题型:</label>
+        <select id="qtypeSel" onchange="state.qtype=this.value;render()">
+          <option ${state.qtype==='单选题'?'selected':''}>单选题</option>
+          <option ${state.qtype==='综合题'?'selected':''}>综合题</option>
+          <option ${state.qtype==='问答题'?'selected':''}>问答题</option>
+        </select>
+      </div>
+      <div style="font-size:13px;color:var(--text3)">
+        当前筛选: <strong>${state.subject}</strong> · <strong>${state.qtype}</strong> · <strong>${getFiltered().length}</strong> 题
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card" onclick="startSequential()">
+        <div class="icon">&#x1f4d6;</div>
+        <div class="title">顺序刷题</div>
+        <div class="desc">按年份题号顺序练习</div>
+      </div>
+      <div class="menu-card" onclick="startRandom()">
+        <div class="icon">&#x1f3b2;</div>
+        <div class="title">随机刷题</div>
+        <div class="desc">随机抽题，选项打乱</div>
+      </div>
+      <div class="menu-card" onclick="startTopic()">
+        <div class="icon">&#x1f4cc;</div>
+        <div class="title">考点筛选</div>
+        <div class="desc">按考点分类专项突破</div>
+      </div>
+      <div class="menu-card" onclick="startWrong()">
+        <div class="icon">&#x1f4dd;</div>
+        <div class="title">错题本</div>
+        <div class="desc">重做错题查漏补缺</div>
+      </div>
+      <div class="menu-card" onclick="showStats()">
+        <div class="icon">&#x1f4ca;</div>
+        <div class="title">刷题统计</div>
+        <div class="desc">进度、正确率总览</div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px">
+      <h3 style="margin-bottom:12px;font-size:16px">快速入口</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="mode-btn primary" onclick="state.subject='全部';startSequential()">
+          全部四科 · 顺序刷 (${ALL_QUESTIONS.filter(q=>q.type==='单选题').length}题)
+        </button>
+        <button class="mode-btn primary" onclick="state.subject='全部';startRandom()">
+          全部四科 · 随机40题
+        </button>
+        <button class="mode-btn" onclick="state.subject='全部';startWrong()">
+          错题本 (${getWrongQuestions().length}题)
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== Quiz Modes ====================
+function startSequential() {
+  const qs = getFiltered();
+  if (!qs.length) return toastMsg('当前筛选无题目', 'error');
+  qs.sort((a, b) => (a.year - b.year) || (a.ordNum - b.ordNum));
+  state.questions = qs;
+  state.mode = 'sequential';
+  state.index = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  render();
+}
+
+function startRandom() {
+  const qs = getFiltered();
+  if (!qs.length) return toastMsg('当前筛选无题目', 'error');
+  const count = Math.min(qs.length, state.randomCount);
+  const picked = shuffle([...qs]).slice(0, count);
+  state.questions = picked.map(shuffleOptions);
+  state.mode = 'random';
+  state.index = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  render();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleOptions(q) {
+  const keys = Object.keys(q.options);
+  const shuffled = shuffle(keys);
+  const newOpts = {};
+  const mapping = {};
+  shuffled.forEach((k, i) => {
+    const newKey = String.fromCharCode(65 + i);
+    newOpts[newKey] = q.options[k];
+    mapping[k] = newKey;
+  });
+  return { ...q, options: newOpts, _ansMap: mapping[q.answer] || q.answer };
+}
+
+// ==================== Topic Mode ====================
+function startTopic() {
+  state.mode = 'topic';
+  render();
+}
+
+function renderTopicList() {
+  const main = document.getElementById('mainContent');
+  const qs = getFiltered();
+  const kpMap = {};
+  for (const q of qs) {
+    const path = q.kp_path || '';
+    const root = path.includes('>') ? path.split('>')[0].trim() : (path || '未分类');
+    if (!kpMap[root]) kpMap[root] = [];
+    kpMap[root].push(q);
+  }
+
+  // Store topic data globally for click handlers
+  window._topicData = [];
+  let html = `
+    <div style="display:flex;align-items:center;gap:12px;margin:16px 0">
+      <button class="mode-btn" onclick="goMenu()">← 返回</button>
+      <span style="font-size:14px;color:var(--text2)">选择考点开始专项练习</span>
+    </div>
+    <div class="topic-list">
+  `;
+  let idx = 0;
+  for (const [root, questions] of Object.entries(kpMap).sort()) {
+    window._topicData.push({ root, ids: questions.map(q => q.id) });
+    html += `
+      <div class="topic-item" onclick="startTopicQuizAt(${idx})">
+        <span class="name">${root}</span>
+        <span class="count">${questions.length} 题</span>
+      </div>
+    `;
+    idx++;
+  }
+  html += '</div>';
+  main.innerHTML = html;
+}
+
+function startTopicQuizAt(idx) {
+  const data = window._topicData[idx];
+  if (!data) return;
+  const qs = ALL_QUESTIONS.filter(q => data.ids.includes(q.id));
+  state.questions = shuffle([...qs]);
+  state.mode = 'sequential';
+  state.index = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  render();
+}
+
+
+// ==================== Wrong Mode ====================
+function startWrong() {
+  const qs = getWrongQuestions();
+  if (!qs.length) return toastMsg('暂无错题，继续加油！', 'success');
+  state.questions = shuffle([...qs]);
+  state.mode = 'wrong';
+  state.index = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  render();
+}
+
+function renderWrongList() {
+  const main = document.getElementById('mainContent');
+  const qs = getWrongQuestions();
+  if (!qs.length) {
+    main.innerHTML = '<div class="empty-state"><div class="icon">&#x1f389;</div><div class="text">暂无错题，继续保持！</div><br><button class="mode-btn primary" onclick="goMenu()">返回菜单</button></div>';
+    return;
+  }
+  main.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin:16px 0">
+      <button class="mode-btn" onclick="goMenu()">← 返回</button>
+      <span style="font-size:14px;color:var(--text2)">共 ${qs.length} 道错题</span>
+    </div>
+    <div class="topic-list">
+      ${qs.map((q, i) => `
+        <div class="topic-item" onclick="startWrongQuizAt(${i})">
+          <span class="name">[${q.subject}] ${q.year}年 T${q.ordNum} · ${truncate(q.tigan, 50)}</span>
+          <span style="font-size:12px;color:var(--text3)">错误${getProgress().wrong[String(q.id)] || 1}次</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function startWrongQuizAt(idx) {
+  state.questions = getWrongQuestions();
+  state.mode = 'sequential';
+  state.index = idx;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  render();
+}
+
+// ==================== Question Display ====================
+function renderQuestion() {
+  const main = document.getElementById('mainContent');
+  if (!state.questions.length) {
+    main.innerHTML = '<div class="empty-state"><div class="text">无题目</div></div>';
+    return;
+  }
+  if (state.index >= state.questions.length) {
+    finishQuiz();
+    return;
+  }
+
+  const q = state.questions[state.index];
+  const total = state.questions.length;
+  const idx = state.index + 1;
+  const pct = Math.round(state.index / total * 100);
+  state.answered = false;
+
+  main.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <button class="mode-btn" onclick="goMenu()">← 返回菜单</button>
+      <span style="font-size:13px;color:var(--text3)">${state.mode === 'sequential' ? '顺序刷题' : state.mode === 'random' ? '随机刷题' : state.mode === 'topic' ? '考点筛选' : '错题本'} · ${state.subject}</span>
+    </div>
+    <div class="progress-wrap">
+      <span style="font-size:13px;color:var(--text2);white-space:nowrap">${idx} / ${total}</span>
+      <div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>
+      <span style="font-size:13px;color:var(--text2)">正确 ${state.correctCount}</span>
+    </div>
+
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="tag tag-subj">${q.subject}</span>
+        <span class="tag tag-year">${q.year}年</span>
+        <span class="tag tag-type">${q.type}</span>
+        <span>题号 ${q.ordNum}</span>
+        ${q.kp_path ? `<span class="tag tag-kp">${q.kp_path.split('>').pop().trim()}</span>` : ''}
+      </div>
+      <div class="q-stem">${q.tigan}</div>
+      <div class="options">
+        ${Object.entries(q.options).sort(([a],[b]) => a.localeCompare(b)).map(([k, v]) => `
+          <div class="opt-btn" id="opt${k}" onclick="selectAnswer('${k}')">
+            <span class="letter">${k}</span>
+            <span>${v}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div id="resultArea"></div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="navPrev()" ${state.index === 0 ? 'disabled' : ''}>← 上一题</button>
+      <span class="nav-info">${idx} / ${total}</span>
+      <button class="nav-btn" id="btnNext" onclick="navNext()">
+        ${state.index >= total - 1 ? '完成' : '下一题 →'}
+      </button>
+      <button class="nav-btn" onclick="finishQuiz()" style="margin-left:12px">交卷</button>
+    </div>
+  `;
+}
+
+function selectAnswer(chosen) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.questions[state.index];
+  const correct = q._ansMap || q.answer;
+  const isCorrect = chosen === correct;
+
+  if (isCorrect) state.correctCount++;
+  else state.wrongCount++;
+
+  markAnswer(q.id, isCorrect);
+
+  // Highlight options
+  const opts = q.options;
+  for (const [letter] of Object.entries(opts)) {
+    const el = document.getElementById('opt' + letter);
+    if (!el) continue;
+    el.classList.add('disabled');
+    if (letter === correct) el.classList.add('correct');
+    else if (letter === chosen && !isCorrect) el.classList.add('wrong');
+  }
+
+  // Show result
+  const area = document.getElementById('resultArea');
+  area.innerHTML = `
+    <div class="result-bar ${isCorrect ? 'correct-msg' : 'wrong-msg'}">
+      ${isCorrect ? '✓ 正确！' : '✗ 错误！正确答案是 ' + correct}
+    </div>
+    ${q.analysis ? `
+    <div class="analysis-box">
+      <div class="label">解析</div>
+      <div>${q.analysis.length > 600 ? q.analysis.substring(0, 600) + '...' : q.analysis}</div>
+    </div>` : ''}
+  `;
+
+  renderHeader();
+
+  const total = state.questions.length;
+  const btnNext = document.getElementById('btnNext');
+  if (btnNext) btnNext.textContent = state.index >= total - 1 ? '完成 →' : '下一题 →';
+}
+
+function navPrev() {
+  if (state.index > 0) { state.index--; render(); }
+}
+
+function navNext() {
+  if (state.index < state.questions.length - 1) {
+    state.index++;
+    render();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  const total = state.questions.length;
+  if (total === 0) { goMenu(); return; }
+  const acc = Math.round(state.correctCount / total * 100);
+  const emoji = acc >= 80 ? '🎉' : acc >= 60 ? '👍' : '💪';
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div style="text-align:center;padding:60px 20px">
+      <div style="font-size:64px;margin-bottom:16px">${emoji}</div>
+      <h2 style="margin-bottom:12px">刷题完成！</h2>
+      <div style="font-size:18px;margin-bottom:24px;line-height:2">
+        共 <strong>${total}</strong> 题 · 正确 <strong style="color:#10b981">${state.correctCount}</strong> · 错误 <strong style="color:#ef4444">${state.wrongCount}</strong>
+        <br>正确率：<strong style="font-size:28px;color:${acc>=60?'#10b981':'#ef4444'}">${acc}%</strong>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center">
+        <button class="mode-btn primary" onclick="state.questions=[];renderMenu()">返回菜单</button>
+        ${state.wrongCount > 0 ? `<button class="mode-btn" onclick="retryWrong()">重做错题 (${state.wrongCount}题)</button>` : ''}
+      </div>
+    </div>
+  `;
+  renderHeader();
+}
+
+function retryWrong() {
+  const p = getProgress();
+  const wrongIds = new Set(Object.keys(p.wrong));
+  const qs = ALL_QUESTIONS.filter(q => wrongIds.has(String(q.id)));
+  state.questions = shuffle([...qs]);
+  state.mode = 'wrong';
+  state.index = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  render();
+}
+
+// ==================== Stats ====================
+function showStats() {
+  state.mode = 'stats';
+  render();
+}
+
+function renderStats() {
+  const main = document.getElementById('mainContent');
+  const gs = getGlobalStats();
+  const p = getProgress();
+
+  let subjHtml = SUBJECTS.map(s => {
+    const qs = ALL_QUESTIONS.filter(q => q.subject === s && q.type === '单选题');
+    const total = qs.length;
+    const done = qs.filter(q => String(q.id) in p.done).length;
+    const correct = qs.filter(q => p.stats[String(q.id)] === true).length;
+    const acc = done > 0 ? Math.round(correct / done * 100) : 0;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    return `
+      <div class="stat-row">
+        <span style="width:110px;font-weight:500">${s}</span>
+        <div class="bar-wrap"><div class="fill" style="width:${pct}%;background:#4f46e5"></div></div>
+        <span class="pct">${done}/${total} (${pct}%) 正确率${acc}%</span>
+      </div>
+    `;
+  }).join('');
+
+  main.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin:16px 0">
+      <button class="mode-btn" onclick="goMenu()">← 返回</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>📊 总体进度</h3>
+        <div style="font-size:40px;font-weight:800;color:var(--primary);margin:8px 0">${gs.total}<span style="font-size:16px;color:var(--text2)"> 题</span></div>
+        <div class="stat-row">
+          <span>正确率</span>
+          <div class="bar-wrap"><div class="fill" style="width:${gs.accuracy}%;background:#10b981"></div></div>
+          <span class="pct">${gs.accuracy}%</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <h3>📝 错题统计</h3>
+        <div style="font-size:40px;font-weight:800;color:var(--error);margin:8px 0">${gs.wrong}<span style="font-size:16px;color:var(--text2)"> 题</span></div>
+        <div style="font-size:13px;color:var(--text2)">答错待复习</div>
+      </div>
+    </div>
+
+    <div class="stat-card" style="margin-top:16px">
+      <h3>📋 各科进度（仅单选题）</h3>
+      ${subjHtml}
+    </div>
+
+    <div style="text-align:center;margin-top:24px">
+      <button class="mode-btn" onclick="resetProgress()" style="color:var(--error);border-color:var(--error)">⚠ 重置所有进度</button>
+    </div>
+  `;
+}
+
+function resetProgress() {
+  if (confirm('确定要清除所有刷题进度和错题记录吗？此操作不可撤销。')) {
+    localStorage.removeItem('quiz408_progress');
+    toastMsg('进度已重置', 'success');
+    render();
+  }
+}
+
+// ==================== Helpers ====================
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function truncate(str, len) {
+  return str.length > len ? str.substring(0, len) + '...' : str;
+}
+
+function toastMsg(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + type + ' show';
+  setTimeout(() => { el.className = 'toast'; }, 2000);
+}
+
+// ==================== Init ====================
+render();
+</script>
+
+</body>
+</html>
